@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="一刻是一个可以收成桌角蜡烛的网页番茄钟。自定义工作与休息时长，计时结束时响铃。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23233d2c'/%3E%3Cpath d='M12 17v-4a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0h-4a1 1 0 0 1-1-1v-4' fill='none' stroke='%23e3f2e4' stroke-linecap='round' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='20' r='2.3' fill='%23a8cbaa'/%3E%3C/svg%3E">
+  <title>一刻 · 番茄钟</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      color: #1b2720;
+      background: #f6f8f5;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse 46rem 36rem at 77% 6%, #eaf1e7 0%, transparent 76%),
+        radial-gradient(ellipse 44rem 37rem at 13% 63%, #fdfefb 0%, transparent 85%),
+        linear-gradient(155deg, #f8faf7, #f3f6f2);
+    }
+
+    .shell { width: min(68rem, calc(100% - 5rem)); margin-inline: auto; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 5.5rem;
+      border-bottom: 1px solid #dce5dc;
+    }
+    .brand { display: flex; align-items: center; gap: .72rem; }
+    .brand-mark {
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: none;
+      border-radius: .76rem;
+      background: linear-gradient(145deg, #3a5942, #203628);
+      box-shadow: 0 .2rem .5rem #253d2925, inset 0 1px 0 #fff2;
+      display: grid;
+      place-items: center;
+    }
+    .brand-name { font-size: 1.16rem; font-weight: 700; letter-spacing: .03em; }
+    .brand-divider { width: 1px; height: .93rem; margin-inline: .1rem; background: #cdd8ce; }
+    .brand-type, .sound-label { color: #536358; font-size: .875rem; }
+    .sound-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .43rem;
+      padding: .42rem .68rem;
+      border: 1px solid #dce5da;
+      border-radius: 2rem;
+      background: #ffffff8c;
+      white-space: nowrap;
+    }
+
+    main { flex: 1; display: grid; place-items: center; padding: 2.75rem 1.25rem 3.2rem; }
+    .experience { width: min(100%, 39rem); text-align: center; }
+    .eyebrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .72rem;
+      margin: 0;
+      color: #48684f;
+      font-size: .75rem;
+      font-weight: 650;
+      line-height: 1.4;
+      letter-spacing: .23em;
+    }
+    .eyebrow::before, .eyebrow::after { content: ""; width: 1.05rem; height: 1px; background: #a2bca4; }
+    h1 { margin: .85rem 0 .8rem; font-size: clamp(2.15rem, 6.8vw, 4.1rem); line-height: 1.23; letter-spacing: -.055em; font-weight: 700; }
+    .tagline { margin: 0; color: #536258; font-size: 1rem; line-height: 1.65; }
+    .rhythm {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .7rem;
+      margin: 1.7rem 0 0;
+      padding: .55rem .85rem;
+      color: #48614f;
+      background: #ffffff96;
+      border: 1px solid #e0e9df;
+      border-radius: 2rem;
+      font-size: .875rem;
+      line-height: 1.4;
+    }
+    .rhythm-divider { width: 1px; height: .65rem; background: #cbd8cd; }
+
+    .widget {
+      position: fixed;
+      z-index: 2;
+      display: grid;
+      justify-items: end;
+      right: max(2rem, env(safe-area-inset-right));
+      bottom: max(2rem, env(safe-area-inset-bottom));
+      width: min(24rem, calc(100vw - 4rem));
+      --accent: #3c6449;
+      --accent-soft: #d8e9da;
+      --marker: #618d69;
+      --ring-track: #e9efe9;
+      --face: #f5faf4;
+      --ring-light: #c5dec5;
+      --ring-mid: #a7c6a8;
+      --ring-deep: #739d7a;
+      --control: #223b2b;
+      --control-hover: #2f513a;
+      pointer-events: none;
+    }
+    .widget > * { pointer-events: auto; }
+    .timer-card {
+      width: 100%;
+      max-height: calc(100vh - 4rem);
+      max-height: calc(100dvh - 4rem);
+      margin: 0;
+      overflow: auto;
+      padding: 1rem 1.3rem 1.05rem;
+      border: 1px solid #fff;
+      border-radius: 1.6rem;
+      background: #fff;
+      box-shadow: 0 22px 56px -22px #30493455, 0 4px 14px -7px #273b2b25, 0 0 0 1px #dce6db;
+    }
+    .widget[data-phase="short"], .widget[data-phase="long"] {
+      --accent: #345e67;
+      --accent-soft: #d9e9ed;
+      --marker: #5f8c99;
+      --ring-track: #e8f0f1;
+      --face: #f3f9fa;
+      --ring-light: #c5dfe4;
+      --ring-mid: #abcbd4;
+      --ring-deep: #749fad;
+      --control: #24414a;
+      --control-hover: #365762;
+    }
+    .widget-header { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding-bottom: .8rem; border-bottom: 1px solid #e8eee7; }
+    .widget-heading { display: flex; align-items: center; gap: .57rem; min-width: 0; }
+    .widget-heading h2 { font-size: .95rem; font-weight: 700; margin: 0; }
+    .widget-emblem { width: 1.8rem; height: 1.8rem; flex: none; display: grid; place-items: center; border-radius: .55rem; background: #edf3ed; color: #46634c; }
+    .widget-actions { display: flex; gap: .3rem; }
+    button.icon-button { width: 2.25rem; height: 2.25rem; padding: 0; color: #536358; border-radius: .62rem; background: #f4f7f3; }
+    .icon-button[aria-expanded="true"] { color: var(--control); background: var(--accent-soft); }
+    @media (hover: hover) { button.icon-button:hover { background: #e8efe7; } }
+
+    button.candle-button {
+      position: relative;
+      width: 3.85rem;
+      height: 4.45rem;
+      padding: 0;
+      border-radius: 1.25rem;
+      border-color: #fcfefa;
+      background: linear-gradient(155deg, #fff, #f4f8f2);
+      box-shadow: 0 12px 26px -7px #293c3040, 0 0 0 1px #dae5d9;
+    }
+    .candle-button svg { overflow: visible; }
+    .candle-flame { transform-box: fill-box; transform-origin: center bottom; }
+    .candle-glow { opacity: .45; transition: opacity 220ms ease; }
+    .widget[data-state="running"] .candle-glow, .widget[data-alert="true"] .candle-glow { opacity: 1; }
+    .widget[data-state="running"] .candle-flame { animation: flicker 2.4s ease-in-out infinite; }
+    @keyframes flicker { 0%, 100% { transform: scale(.99) rotate(-3deg); } 45% { transform: scale(1.06, .94) rotate(3deg); } 73% { transform: scale(.97, 1.03) rotate(0); } }
+    .candle-tooltip {
+      position: absolute;
+      right: calc(100% + .65rem);
+      top: 50%;
+      transform: translateY(-50%);
+      width: max-content;
+      max-width: calc(100vw - 7rem);
+      padding: .45rem .66rem;
+      border-radius: .55rem;
+      color: white;
+      background: #283d2e;
+      font-size: .815rem;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 150ms ease;
+      pointer-events: none;
+    }
+    .candle-button:focus-visible .candle-tooltip { opacity: 1; visibility: visible; }
+    @media (hover: hover) {
+      button.candle-button:hover { background: #fff; box-shadow: 0 14px 28px -5px #293c304d, 0 0 0 1px #cfdcce; }
+      .candle-button:hover .candle-tooltip { opacity: 1; visibility: visible; }
+    }
+    .candle-indicator { position: absolute; top: .42rem; right: .42rem; width: .52rem; height: .52rem; border-radius: 50%; background: #aa632c; border: 1px solid #fff; visibility: hidden; }
+    .widget[data-alert="true"] .candle-indicator { visibility: visible; }
+    .dial {
+      position: relative;
+      width: min(100%, 13.5rem);
+      aspect-ratio: 1;
+      margin: .95rem auto 0;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      container-type: inline-size;
+    }
+    .dial-graphic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: visible; }
+    .face { fill: url(#face); }
+    .face-inner { stop-color: var(--face); }
+    .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 6; }
+    .ring-progress { fill: none; stroke: url(#ring); stroke-width: 6; stroke-linecap: round; }
+    .ring-light { stop-color: var(--ring-light); }
+    .ring-mid { stop-color: var(--ring-mid); }
+    .ring-deep { stop-color: var(--ring-deep); }
+    .dial-marker { fill: var(--marker); stroke: white; stroke-width: 2.5; }
+    .dial-ticks { fill: none; stroke: #c7d5c9; stroke-width: 1; stroke-linecap: round; }
+    .dial-content { display: grid; justify-items: center; width: 100%; }
+    .phase-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin: 0;
+      color: var(--accent);
+      font-size: .875rem;
+      line-height: 1.5;
+      font-weight: 650;
+      letter-spacing: .11em;
+    }
+    .phase-label::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--marker); }
+    .time {
+      display: block;
+      margin: .17rem 0 .15rem;
+      color: #1b2720;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      font-size: 3.65rem;
+      font-size: min(3.7rem, 28cqi);
+      line-height: 1.12;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums;
+      letter-spacing: -.075em;
+      padding-right: .075em;
+      white-space: nowrap;
+    }
+    .dial-note { margin: 0; color: #536358; font-size: .875rem; line-height: 1.45; }
+
+    .controls { display: flex; align-items: center; justify-content: center; gap: .55rem; margin: .88rem 0 1.05rem; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .54rem;
+      height: 2.8rem;
+      border: 1px solid transparent;
+      border-radius: 3rem;
+      font: inherit;
+      font-size: .95rem;
+      font-weight: 650;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+    button:active:not(:disabled) { transform: scale(.97); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .primary {
+      min-width: 10.4rem;
+      padding: 0 1.2rem;
+      color: #fff;
+      background: var(--control);
+      box-shadow: 0 4px 10px #1c322332, inset 0 1px 0 #fff2;
+    }
+    .reset { width: 2.8rem; color: var(--control); background: #f2f5f1; border-color: #e8ede6; }
+    .reset:disabled { cursor: default; color: #758478; background: #f6f8f5; }
+    @media (hover: hover) {
+      .primary:hover { background: var(--control-hover); box-shadow: 0 6px 13px #1c322339; }
+      .reset:hover:not(:disabled) { background: #e8efe7; }
+    }
+
+    .session-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .55rem;
+      min-height: 2.55rem;
+      padding: .85rem .05rem 0;
+      border-top: 1px solid #e6ece6;
+      color: #536358;
+      font-size: .875rem;
+    }
+    .progress-label { text-align: left; }
+    .progress-right { display: flex; align-items: center; gap: .72rem; white-space: nowrap; }
+    .progress-marks { display: flex; align-items: center; gap: .27rem; }
+    .progress-marks i {
+      display: block;
+      width: .92rem;
+      height: .33rem;
+      border-radius: 1rem;
+      background: #e4ebe4;
+      border: 1px solid transparent;
+    }
+    .progress-marks i.current { border-color: var(--marker); background: var(--accent-soft); }
+    .progress-marks i.done { background: var(--marker); }
+    .progress-count { color: #485b4f; font-variant-numeric: tabular-nums; }
+    .settings { margin: 1.05rem 0 .15rem; }
+    .settings-title { margin: 0 0 .25rem; font-size: 1.15rem; line-height: 1.4; }
+    .settings-hint { margin: 0 0 1rem; color: #536358; font-size: .875rem; line-height: 1.6; }
+    .setting-field { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: .65rem 0; color: #25352a; font-size: .9rem; }
+    .setting-input { display: flex; align-items: center; padding: .25rem .65rem .25rem .3rem; border: 1px solid #dce7da; border-radius: .65rem; background: #f9fbf8; color: #536358; font-size: .875rem; white-space: nowrap; }
+    .setting-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .setting-input input { width: 4.45rem; min-height: 2rem; padding: .22rem .1rem .22rem .5rem; border: 0; background: transparent; color: #25352a; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .setting-input input:focus { outline: 0; }
+    .settings-feedback { min-height: 1.4em; margin: .8rem 0 .45rem; color: #536358; font-size: .8125rem; line-height: 1.4; }
+    .settings-actions { display: flex; align-items: center; justify-content: space-between; gap: .55rem; }
+    .settings-actions button { min-width: 0; padding-inline: .9rem; flex: 1; }
+    .defaults { color: #3d5745; background: #f2f5f1; border-color: #e4ebe2; }
+    @media (hover: hover) { .defaults:hover { background: #e8efe7; } }
+
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: .75rem;
+      min-height: 4.2rem;
+      border-top: 1px solid #dce5dc;
+      color: #536358;
+      font-size: .8125rem;
+    }
+    .footer-name { display: flex; align-items: center; gap: .48rem; }
+    .footer-name svg { color: #62816a; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 42rem) {
+      .shell { width: calc(100% - 2rem); }
+      .masthead { min-height: 4.35rem; }
+      main { padding-top: 2.25rem; padding-bottom: 2rem; }
+      .widget { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); width: min(24rem, calc(100vw - 2rem)); }
+      .timer-card { max-height: calc(100dvh - 2rem); }
+      .site-footer { min-height: 3.5rem; }
+    }
+    @media (max-width: 25rem) {
+      .brand-divider, .brand-type { display: none; }
+      .tagline { font-size: .925rem; }
+      .timer-card { padding: .85rem 1rem .95rem; border-radius: 1.35rem; }
+      button.candle-button { width: 3.45rem; height: 4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { button, .candle-glow, .candle-tooltip { transition: none; } .widget[data-state="running"] .candle-flame { animation: none; } }
+  </style>
+</head>
+<body>
+  <header class="masthead shell">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 9V6A1.5 1.5 0 0 1 6 4.5h3m6 0h3A1.5 1.5 0 0 1 19.5 6v3m0 6v3a1.5 1.5 0 0 1-1.5 1.5h-3m-6 0H6A1.5 1.5 0 0 1 4.5 18v-3" stroke="#e8f2e8" stroke-width="1.35" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.15" fill="#a8cbaa"/>
+        </svg>
+      </span>
+      <span class="brand-name">一刻</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-type">番茄钟</span>
+    </div>
+    <span class="sound-label">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M10 20a2 2 0 0 0 4 0M18 9a6 6 0 0 0-12 0c0 4-1 5-2 6.5a.9.9 0 0 0 .8 1.5h14.4a.9.9 0 0 0 .8-1.5C19 14 18 13 18 9Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      到时响铃
+    </span>
+  </header>
+
+  <main>
+    <section class="experience" aria-labelledby="headline">
+      <p class="eyebrow" lang="en">POMODORO TIMER</p>
+      <h1 id="headline">给专注，留一点光。</h1>
+      <p class="tagline">点亮右下角的蜡烛，开始这一刻。</p>
+      <p class="rhythm"><span id="focus-summary">专注 20 分钟</span><span class="rhythm-divider" aria-hidden="true"></span><span id="break-summary">休息 5 分钟</span></p>
+    </section>
+  </main>
+
+  <div class="widget" id="widget" data-phase="focus" data-state="ready" data-alert="false">
+    <button class="candle-button" id="candle" type="button" aria-label="打开番茄钟" aria-controls="card" aria-expanded="false">
+      <svg width="38" height="47" viewBox="0 0 38 47" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="candle-glow">
+            <stop stop-color="#ffd896"/>
+            <stop offset="1" stop-color="#ffd896" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="flame" x1="19" y1="3" x2="19" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e99544"/>
+            <stop offset=".59" stop-color="#f4b75f"/>
+            <stop offset="1" stop-color="#f8db82"/>
+          </linearGradient>
+          <linearGradient id="wax" x1="9" y1="32" x2="28" y2="37" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fffdf1"/>
+            <stop offset=".53" stop-color="#f8edce"/>
+            <stop offset="1" stop-color="#e9d7a8"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="candle-glow" cx="19" cy="14" rx="19" ry="16" fill="url(#candle-glow)"/>
+        <ellipse cx="19" cy="42" rx="12" ry="2.2" fill="#506c54" opacity=".16"/>
+        <path d="M11 25c0-2 3.6-3.3 8-3.3s8 1.3 8 3.3v13.5c0 1.9-3.6 3.3-8 3.3s-8-1.4-8-3.3Z" fill="url(#wax)" stroke="#ccba8f" stroke-width=".75"/>
+        <ellipse cx="19" cy="25" rx="8" ry="3.3" fill="#fff5d9" stroke="#d6c298" stroke-width=".75"/>
+        <path d="M12.5 28v7.4c0 .8.8 1 1.4 1 .7 0 1.4-.6 1.4-1.2v-5.7c-.8-.3-1.7-.7-2.8-1.5Z" fill="#fffdf1"/>
+        <path d="M19 25v-5" stroke="#63513b" stroke-width="1.2" stroke-linecap="round"/>
+        <g class="candle-flame">
+          <path d="M19.8 3.5c.4 4.8 4.7 7 4.7 12.3a5.5 5.5 0 1 1-11 0c0-3.6 2.7-6.1 4.8-9.4.7-1.2 1.2-2.2 1.5-2.9Z" fill="url(#flame)"/>
+          <path d="M19.2 12.3c.5 2.1 2.3 3 2.3 5.1a2.5 2.5 0 1 1-5 0c0-1.7 1.7-2.8 2.7-5.1Z" fill="#fff1b5"/>
+        </g>
+      </svg>
+      <span class="candle-indicator" aria-hidden="true"></span>
+      <span class="candle-tooltip" id="candle-tooltip" aria-hidden="true">打开番茄钟</span>
+    </button>
+
+    <section class="timer-card" id="card" role="dialog" aria-labelledby="widget-title" hidden>
+      <header class="widget-header">
+        <div class="widget-heading">
+          <span class="widget-emblem" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 13a2.7 2.7 0 0 0 2.7-2.7C14.7 8.1 12 6.2 12 4c-1 2.5-2.7 4.5-2.7 6.3A2.7 2.7 0 0 0 12 13ZM9 20h6v-5H9z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h2 id="widget-title">一刻番茄钟</h2>
+        </div>
+        <div class="widget-actions">
+          <button class="icon-button" id="settings-toggle" type="button" aria-label="配置计时时长" aria-controls="settings" aria-expanded="false" title="配置计时时长">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 4v4m-4 2v4m8 2v4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="icon-button" id="collapse" type="button" aria-label="收起为蜡烛" title="收起为蜡烛">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 12h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="timer-view">
+        <div class="dial">
+          <svg class="dial-graphic" viewBox="0 0 280 280" aria-hidden="true">
+            <defs>
+              <linearGradient id="ring" x1="0%" x2="100%" y1="100%" y2="0%">
+                <stop class="ring-light" offset="0%"/>
+                <stop class="ring-mid" offset="58%"/>
+                <stop class="ring-deep" offset="100%"/>
+              </linearGradient>
+              <radialGradient id="face" cx="50%" cy="33%" r="70%">
+                <stop class="face-inner" offset="0%"/>
+                <stop stop-color="#fff" offset="100%"/>
+              </radialGradient>
+            </defs>
+            <circle class="face" cx="140" cy="140" r="119"/>
+            <path class="dial-ticks" d="M140 3v5m0 264v5M3 140h5m264 0h5"/>
+            <circle class="ring-track" cx="140" cy="140" r="121"/>
+            <circle class="ring-progress" id="ring-progress" cx="140" cy="140" r="121" transform="rotate(-90 140 140)" pathLength="100" stroke-dasharray="100 100"/>
+            <circle class="dial-marker" id="dial-marker" cx="140" cy="19" r="5"/>
+          </svg>
+          <div class="dial-content">
+            <p class="phase-label" id="phase">专注时段</p>
+            <time class="time" id="clock" role="timer" datetime="PT20M0S">20:00</time>
+            <p class="dial-note" id="note">第 1 轮 · 共 4 轮</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="primary" type="button" aria-keyshortcuts="Space">
+            <svg id="play" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 4.8a.9.9 0 0 1 1.37-.77l7.49 5.2a.94.94 0 0 1 0 1.54l-7.49 5.2A.9.9 0 0 1 6 15.2Z" fill="currentColor"/>
+            </svg>
+            <svg id="pause" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+              <path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+            <span id="action-label">开始专注</span>
+          </button>
+          <button class="reset" id="reset" type="button" aria-label="重置当前计时" title="重置当前计时" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 1.85 6M4 11V5m0 6h6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="session-progress">
+          <span class="progress-label">本组进度</span>
+          <span class="progress-right">
+            <span class="progress-marks" aria-hidden="true"><i class="current"></i><i></i><i></i><i></i></span>
+            <span class="progress-count" id="progress-count" aria-label="本组已完成 0 轮，共 4 轮">0 / 4</span>
+          </span>
+        </div>
+      </div>
+
+      <form class="settings" id="settings" hidden>
+        <h3 class="settings-title" id="settings-title" tabindex="-1">计时时长</h3>
+        <p class="settings-hint">每完成 4 轮专注，长休 15 分钟。</p>
+        <label class="setting-field" for="work-minutes">
+          <span>工作时长</span>
+          <span class="setting-input"><input id="work-minutes" name="work" type="number" inputmode="numeric" min="1" max="999" step="1" required value="20"><span aria-hidden="true">分钟</span></span>
+        </label>
+        <label class="setting-field" for="break-minutes">
+          <span>休息时长</span>
+          <span class="setting-input"><input id="break-minutes" name="rest" type="number" inputmode="numeric" min="1" max="999" step="1" required value="5"><span aria-hidden="true">分钟</span></span>
+        </label>
+        <p class="settings-feedback" id="settings-feedback" role="status"></p>
+        <div class="settings-actions">
+          <button class="defaults" id="defaults" type="button">恢复默认</button>
+          <button class="primary" type="submit">保存</button>
+        </div>
+      </form>
+    </section>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </div>
+
+  <footer class="site-footer shell">
+    <span class="footer-name">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.25"/>
+        <path d="M8 4.8v3.5l2.1 1.25" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      一次只做一件事
+    </span>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const phases = {
+        focus: { label: "专注时段", start: "开始专注" },
+        short: { label: "短休息", start: "开始休息" },
+        long: { label: "长休息", start: "开始长休" }
+      };
+      const defaults = { work: 20, rest: 5 };
+      const longRest = 15;
+      const storageKey = "yike-pomodoro-preferences";
+      const validMinutes = value => Number.isInteger(value) && value >= 1 && value <= 999;
+
+      const byId = id => document.getElementById(id);
+      const widget = byId("widget");
+      const card = byId("card");
+      const candle = byId("candle");
+      const tooltip = byId("candle-tooltip");
+      const collapse = byId("collapse");
+      const timerView = byId("timer-view");
+      const settings = byId("settings");
+      const settingsTitle = byId("settings-title");
+      const settingsToggle = byId("settings-toggle");
+      const settingsFeedback = byId("settings-feedback");
+      const workInput = byId("work-minutes");
+      const breakInput = byId("break-minutes");
+      const restore = byId("defaults");
+      const focusSummary = byId("focus-summary");
+      const breakSummary = byId("break-summary");
+      const clock = byId("clock");
+      const phaseLabel = byId("phase");
+      const note = byId("note");
+      const action = byId("action-label");
+      const primary = byId("primary");
+      const reset = byId("reset");
+      const playIcon = byId("play");
+      const pauseIcon = byId("pause");
+      const progressCount = byId("progress-count");
+      const marks = [...document.querySelectorAll(".progress-marks i")];
+      const ring = byId("ring-progress");
+      const marker = byId("dial-marker");
+      const announcement = byId("announcement");
+      const baseTitle = document.title;
+
+      let phase = "focus";
+      let rounds = 0;
+      let state = "ready";
+      let preferences = readPreferences();
+      let phaseLength = nextLength();
+      let remaining = phaseLength;
+      let endAt = 0;
+      let ticker = null;
+      let audio;
+      let lastSeconds = -1;
+
+      function readPreferences() {
+        try {
+          const stored = JSON.parse(window.localStorage.getItem(storageKey));
+          return {
+            work: validMinutes(stored?.work) ? stored.work : defaults.work,
+            rest: validMinutes(stored?.rest) ? stored.rest : defaults.rest
+          };
+        } catch {
+          return { ...defaults };
+        }
+      }
+
+      function nextLength() {
+        const minutes = phase === "focus" ? preferences.work : phase === "short" ? preferences.rest : longRest;
+        return minutes * 60_000;
+      }
+
+      function renderPreferences() {
+        focusSummary.textContent = "专注 " + preferences.work + " 分钟";
+        breakSummary.textContent = "休息 " + preferences.rest + " 分钟";
+      }
+
+      function savePreferences(work, rest) {
+        preferences = { work, rest };
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(preferences));
+        } catch {
+          // The current page can still use the new timings.
+        }
+        if (state === "ready") {
+          phaseLength = nextLength();
+          remaining = phaseLength;
+        }
+        renderPreferences();
+        render();
+      }
+
+      function showTimer(returnFocus = false) {
+        settings.hidden = true;
+        timerView.hidden = false;
+        settingsToggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) settingsToggle.focus({ preventScroll: true });
+      }
+
+      function showSettings() {
+        workInput.value = preferences.work;
+        breakInput.value = preferences.rest;
+        settingsFeedback.textContent = state === "ready" ? "" : "修改仅影响后续时段。";
+        timerView.hidden = true;
+        settings.hidden = false;
+        settingsToggle.setAttribute("aria-expanded", "true");
+        settingsTitle.focus({ preventScroll: true });
+      }
+
+      function openWidget() {
+        card.hidden = false;
+        candle.hidden = true;
+        candle.setAttribute("aria-expanded", "true");
+        widget.dataset.alert = "false";
+        render();
+        primary.focus({ preventScroll: true });
+      }
+
+      function closeWidget() {
+        showTimer();
+        candle.hidden = false;
+        card.hidden = true;
+        candle.setAttribute("aria-expanded", "false");
+        candle.focus({ preventScroll: true });
+      }
+
+      function unlockAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        try {
+          if (!audio || audio.state === "closed") audio = new AudioContext();
+          const unlocked = audio.resume();
+          if (unlocked) unlocked.catch(() => {});
+        } catch {
+          // The timer can still change phase if audio is unavailable.
+        }
+      }
+
+      function chime() {
+        if (!audio || audio.state === "closed") return;
+        const play = () => {
+          const start = audio.currentTime + .025;
+          for (const [frequency, delay, length] of [[659.25, 0, .76], [830.61, .16, .76], [987.77, .32, 1.1]]) {
+            const tone = audio.createOscillator();
+            const envelope = audio.createGain();
+            const at = start + delay;
+            tone.type = "sine";
+            tone.frequency.value = frequency;
+            envelope.gain.setValueAtTime(.001, at);
+            envelope.gain.exponentialRampToValueAtTime(.17, at + .035);
+            envelope.gain.exponentialRampToValueAtTime(.001, at + length);
+            tone.connect(envelope);
+            envelope.connect(audio.destination);
+            tone.start(at);
+            tone.stop(at + length + .01);
+          }
+        };
+        if (audio.state === "running") {
+          play();
+        } else {
+          audio.resume().then(play).catch(() => {});
+        }
+      }
+
+      function renderTime() {
+        const seconds = Math.ceil(remaining / 1000);
+        if (seconds !== lastSeconds) {
+          const minutes = Math.floor(seconds / 60);
+          const rest = seconds % 60;
+          const display = [minutes, rest].map(value => String(value).padStart(2, "0")).join(":");
+          clock.textContent = display;
+          clock.dateTime = "PT" + minutes + "M" + rest + "S";
+          if (state === "running") document.title = display + " · " + phases[phase].label + " | 一刻";
+          tooltip.textContent = state === "running" ? phases[phase].label + " · " + display
+            : state === "paused" ? "已暂停 · " + display
+            : widget.dataset.alert === "true" ? "计时结束 · " + phases[phase].start
+            : "打开番茄钟";
+          lastSeconds = seconds;
+        }
+        const ratio = Math.min(1, Math.max(0, remaining / phaseLength));
+        const angle = ratio * 2 * Math.PI;
+        ring.setAttribute("stroke-dasharray", (ratio * 100).toFixed(3) + " 100");
+        marker.setAttribute("cx", (140 + Math.sin(angle) * 121).toFixed(3));
+        marker.setAttribute("cy", (140 - Math.cos(angle) * 121).toFixed(3));
+      }
+
+      function render() {
+        widget.dataset.phase = phase;
+        widget.dataset.state = state;
+        const candleStatus = state === "running" ? "，" + phases[phase].label + "计时中"
+          : state === "paused" ? "，计时已暂停"
+          : widget.dataset.alert === "true" ? "，上一时段已结束" : "";
+        candle.setAttribute("aria-label", "打开番茄钟" + candleStatus);
+        phaseLabel.textContent = phases[phase].label;
+        note.textContent = state === "paused" ? "计时已暂停"
+          : phase === "focus" ? "第 " + (rounds + 1) + " 轮 · 共 4 轮"
+          : phase === "long" ? "四轮完成，好好休息" : "起身，喝口水";
+        action.textContent = state === "running" ? "暂停"
+          : state === "paused" ? "继续" : phases[phase].start;
+        playIcon.hidden = state === "running";
+        pauseIcon.hidden = state !== "running";
+        reset.disabled = state === "ready";
+        marks.forEach((mark, index) => {
+          mark.classList.toggle("done", index < rounds);
+          mark.classList.toggle("current", phase === "focus" && index === rounds);
+        });
+        progressCount.textContent = rounds + " / 4";
+        progressCount.setAttribute("aria-label", "本组已完成 " + rounds + " 轮，共 4 轮");
+        if (state === "paused") document.title = "已暂停 · " + baseTitle;
+        if (state === "ready") document.title = baseTitle;
+        lastSeconds = -1;
+        renderTime();
+      }
+
+      function stopTicker() {
+        if (ticker !== null) window.clearInterval(ticker);
+        ticker = null;
+      }
+
+      function complete() {
+        stopTicker();
+        if (phase === "focus") {
+          rounds += 1;
+          phase = rounds === 4 ? "long" : "short";
+          announcement.textContent = rounds === 4 ? "已完成四轮专注，可以开始十五分钟长休。" : "专注结束，可以开始 " + preferences.rest + " 分钟休息。";
+        } else {
+          if (phase === "long") rounds = 0;
+          phase = "focus";
+          announcement.textContent = "休息结束，可以开始下一轮专注。";
+        }
+        state = "ready";
+        phaseLength = nextLength();
+        remaining = phaseLength;
+        if (card.hidden) widget.dataset.alert = "true";
+        chime();
+        render();
+      }
+
+      function tick() {
+        if (state !== "running") return;
+        remaining = Math.max(0, endAt - Date.now());
+        if (remaining === 0) complete();
+        else renderTime();
+      }
+
+      function toggle() {
+        if (state === "running") {
+          tick();
+          if (state !== "running") return;
+          stopTicker();
+          state = "paused";
+          announcement.textContent = "计时已暂停。";
+          render();
+          return;
+        }
+        unlockAudio();
+        endAt = Date.now() + remaining;
+        state = "running";
+        announcement.textContent = phases[phase].label + "开始计时。";
+        ticker = window.setInterval(tick, 120);
+        render();
+      }
+
+      function resetTimer() {
+        stopTicker();
+        phaseLength = nextLength();
+        remaining = phaseLength;
+        state = "ready";
+        announcement.textContent = "当前计时已重置。";
+        if (document.activeElement === reset) primary.focus({ preventScroll: true });
+        render();
+      }
+
+      primary.addEventListener("click", toggle);
+      reset.addEventListener("click", resetTimer);
+      candle.addEventListener("click", openWidget);
+      collapse.addEventListener("click", closeWidget);
+      settingsToggle.addEventListener("click", () => {
+        if (settings.hidden) showSettings();
+        else showTimer();
+      });
+      settings.addEventListener("submit", event => {
+        event.preventDefault();
+        const work = workInput.valueAsNumber;
+        const rest = breakInput.valueAsNumber;
+        if (!validMinutes(work) || !validMinutes(rest)) return;
+        savePreferences(work, rest);
+        showTimer(true);
+        announcement.textContent = "时长已保存。工作 " + work + " 分钟，休息 " + rest + " 分钟。";
+      });
+      restore.addEventListener("click", () => {
+        workInput.value = defaults.work;
+        breakInput.value = defaults.rest;
+        savePreferences(defaults.work, defaults.rest);
+        settingsFeedback.textContent = state === "ready" ? "已恢复默认时长。" : "已恢复默认，下个时段生效。";
+      });
+      document.addEventListener("visibilitychange", tick);
+      window.addEventListener("focus", tick);
+      window.addEventListener("pageshow", tick);
+      document.addEventListener("keydown", event => {
+        if (card.hidden || event.defaultPrevented || event.repeat) return;
+        if (event.key === "Escape") {
+          if (settings.hidden) closeWidget();
+          else showTimer(true);
+          event.preventDefault();
+          return;
+        }
+        if (!settings.hidden || event.code !== "Space" ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+            event.target?.closest?.("button, a, input, textarea, select, [contenteditable], [role=button]")) return;
+        event.preventDefault();
+        toggle();
+      });
+      renderPreferences();
+      render();
+    })();
+  </script>
+</body>
+</html>

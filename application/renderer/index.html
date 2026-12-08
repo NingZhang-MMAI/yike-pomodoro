@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>一刻 · 番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <div class="widget" id="widget" data-phase="focus" data-state="ready" data-alert="false">
+    <button class="candle-button" id="candle" type="button" aria-label="打开番茄钟" aria-controls="card" aria-expanded="false">
+      <svg width="38" height="47" viewBox="0 0 38 47" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="candle-glow">
+            <stop stop-color="#ffd896"/>
+            <stop offset="1" stop-color="#ffd896" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="flame" x1="19" y1="3" x2="19" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e99544"/>
+            <stop offset=".59" stop-color="#f4b75f"/>
+            <stop offset="1" stop-color="#f8db82"/>
+          </linearGradient>
+          <linearGradient id="wax" x1="9" y1="32" x2="28" y2="37" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fffdf1"/>
+            <stop offset=".53" stop-color="#f8edce"/>
+            <stop offset="1" stop-color="#e9d7a8"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="candle-glow" cx="19" cy="14" rx="19" ry="16" fill="url(#candle-glow)"/>
+        <ellipse cx="19" cy="42" rx="12" ry="2.2" fill="#506c54" opacity=".16"/>
+        <path d="M11 25c0-2 3.6-3.3 8-3.3s8 1.3 8 3.3v13.5c0 1.9-3.6 3.3-8 3.3s-8-1.4-8-3.3Z" fill="url(#wax)" stroke="#ccba8f" stroke-width=".75"/>
+        <ellipse cx="19" cy="25" rx="8" ry="3.3" fill="#fff5d9" stroke="#d6c298" stroke-width=".75"/>
+        <path d="M12.5 28v7.4c0 .8.8 1 1.4 1 .7 0 1.4-.6 1.4-1.2v-5.7c-.8-.3-1.7-.7-2.8-1.5Z" fill="#fffdf1"/>
+        <path d="M19 25v-5" stroke="#63513b" stroke-width="1.2" stroke-linecap="round"/>
+        <g class="candle-flame">
+          <path d="M19.8 3.5c.4 4.8 4.7 7 4.7 12.3a5.5 5.5 0 1 1-11 0c0-3.6 2.7-6.1 4.8-9.4.7-1.2 1.2-2.2 1.5-2.9Z" fill="url(#flame)"/>
+          <path d="M19.2 12.3c.5 2.1 2.3 3 2.3 5.1a2.5 2.5 0 1 1-5 0c0-1.7 1.7-2.8 2.7-5.1Z" fill="#fff1b5"/>
+        </g>
+      </svg>
+      <span class="candle-indicator" aria-hidden="true"></span>
+    </button>
+
+    <section class="timer-card" id="card" role="dialog" aria-labelledby="widget-title" hidden>
+      <header class="widget-header">
+        <div class="widget-heading">
+          <span class="widget-emblem" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 13a2.7 2.7 0 0 0 2.7-2.7C14.7 8.1 12 6.2 12 4c-1 2.5-2.7 4.5-2.7 6.3A2.7 2.7 0 0 0 12 13ZM9 20h6v-5H9z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h2 id="widget-title">一刻番茄钟</h2>
+        </div>
+        <div class="widget-actions">
+          <button class="icon-button" id="settings-toggle" type="button" aria-label="配置计时时长" aria-controls="settings" aria-expanded="false" title="配置计时时长">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 4v4m-4 2v4m8 2v4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="icon-button" id="collapse" type="button" aria-label="关闭面板（收起为蜡烛）" title="收起为蜡烛">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="timer-view">
+        <div class="dial">
+          <svg class="dial-graphic" viewBox="0 0 280 280" aria-hidden="true">
+            <defs>
+              <linearGradient id="ring" x1="0%" x2="100%" y1="100%" y2="0%">
+                <stop class="ring-light" offset="0%"/>
+                <stop class="ring-mid" offset="58%"/>
+                <stop class="ring-deep" offset="100%"/>
+              </linearGradient>
+              <radialGradient id="face" cx="50%" cy="33%" r="70%">
+                <stop class="face-inner" offset="0%"/>
+                <stop stop-color="#fff" offset="100%"/>
+              </radialGradient>
+            </defs>
+            <circle class="face" cx="140" cy="140" r="119"/>
+            <path class="dial-ticks" d="M140 3v5m0 264v5M3 140h5m264 0h5"/>
+            <circle class="ring-track" cx="140" cy="140" r="121"/>
+            <circle class="ring-progress" id="ring-progress" cx="140" cy="140" r="121" transform="rotate(-90 140 140)" pathLength="100" stroke-dasharray="100 100"/>
+            <circle class="dial-marker" id="dial-marker" cx="140" cy="19" r="5"/>
+          </svg>
+          <div class="dial-content">
+            <p class="phase-label" id="phase">专注时段</p>
+            <time class="time" id="clock" role="timer" datetime="PT20M0S">20:00</time>
+            <p class="dial-note" id="note">第 1 轮 · 共 4 轮</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="primary" type="button" aria-keyshortcuts="Space">
+            <svg id="play" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6 4.8a.9.9 0 0 1 1.37-.77l7.49 5.2a.94.94 0 0 1 0 1.54l-7.49 5.2A.9.9 0 0 1 6 15.2Z" fill="currentColor"/>
+            </svg>
+            <svg id="pause" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+              <path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+            <span id="action-label">开始专注</span>
+          </button>
+          <button class="reset" id="reset" type="button" aria-label="重置当前计时" title="重置当前计时" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 1.85 6M4 11V5m0 6h6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="session-progress">
+          <span class="progress-label">本组进度</span>
+          <span class="progress-right">
+            <span class="progress-marks" aria-hidden="true"><i class="current"></i><i></i><i></i><i></i></span>
+            <span class="progress-count" id="progress-count" aria-label="本组已完成 0 轮，共 4 轮">0 / 4</span>
+          </span>
+        </div>
+      </div>
+
+      <form class="settings" id="settings" hidden>
+        <h3 class="settings-title" id="settings-title" tabindex="-1">计时时长</h3>
+        <p class="settings-hint">每完成 4 轮专注，长休 15 分钟。</p>
+        <label class="setting-field" for="work-minutes">
+          <span>工作时长</span>
+          <span class="setting-input"><input id="work-minutes" name="work" type="number" inputmode="numeric" min="1" max="999" step="1" required value="20"><span aria-hidden="true">分钟</span></span>
+        </label>
+        <label class="setting-field" for="break-minutes">
+          <span>休息时长</span>
+          <span class="setting-input"><input id="break-minutes" name="rest" type="number" inputmode="numeric" min="1" max="999" step="1" required value="5"><span aria-hidden="true">分钟</span></span>
+        </label>
+        <p class="settings-feedback" id="settings-feedback" role="status"></p>
+        <div class="settings-actions">
+          <button class="defaults" id="defaults" type="button">恢复默认设置</button>
+          <button class="primary" type="submit">保存</button>
+        </div>
+      </form>
+    </section>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </div>
+</body>
+</html>

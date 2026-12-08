@@ -1,0 +1,44 @@
+{
+  "name": "yike-pomodoro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A candle-sized Windows desktop Pomodoro timer.",
+  "author": "Yike Pomodoro",
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "check": "node --check main.js && node --check preload.js && node --check renderer/renderer.js && node --check scripts/start.js",
+    "test": "node --test",
+    "dist": "npm run check && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.yike.pomodoro",
+    "productName": "Yike Pomodoro",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/candle.ico"
+    ],
+    "win": {
+      "target": ["portable", "nsis"],
+      "icon": "assets/candle.ico",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Yike-Pomodoro-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "Yike-Pomodoro-${version}-setup.exe",
+      "perMachine": false
+    }
+  }
+}
