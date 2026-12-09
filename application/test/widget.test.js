@@ -55,6 +55,7 @@ test("native window anchors both views to the work area, shrinks on close, and q
     __dirname: root, URL, Response, console
   });
   await idle();
+  assert.equal(win.options.title, "Yike Pomodoro");
   assert.equal(win.options.frame, false);
   assert.equal(win.options.transparent, true);
   assert.equal(win.options.resizable, false);
@@ -86,6 +87,7 @@ test("native window anchors both views to the work area, shrinks on close, and q
   assert.equal(quit, false);
   win.webContents.emit("context-menu");
   assert.equal(popup.length, 1);
+  assert.equal(popup[0].label, "Quit Yike");
   popup[0].click();
   win.emit("close", {preventDefault() { prevented += 1; }});
   assert.equal(quit, true);
@@ -96,8 +98,8 @@ test("native window anchors both views to the work area, shrinks on close, and q
   assert.equal((await handle({url: "yike://desktop/main.js", method: "GET"})).status, 404);
 });
 
-function createTimer(saved = new Map()) {
-  const document = {title: "timer", addEventListener(k, v) { this[k] = v; }};
+function createTimer(saved = new Map(), html = source("renderer/index.html"), script = source("renderer/renderer.js")) {
+  const document = {title: html.match(/<title>([^<]+)<\/title>/)[1], addEventListener(k, v) { this[k] = v; }};
   const element = () => ({
     dataset: {}, classList: {toggle() {}},
     setAttribute(k, v) { this[k] = v; },
@@ -105,7 +107,7 @@ function createTimer(saved = new Map()) {
     focus() { document.activeElement = this; },
     get valueAsNumber() { return +this.value; }
   });
-  const ids = [...source("renderer/index.html").matchAll(/ id="([^"]+)"/g)];
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)];
   const nodes = Object.fromEntries(ids.map(([, id]) => [id, element()]));
   nodes.card.hidden = nodes.settings.hidden = true;
   nodes.widget.dataset.alert = "false";
@@ -132,9 +134,9 @@ function createTimer(saved = new Map()) {
     setInterval(fn) { timers.set(next, fn); return next++; },
     clearInterval(id) { timers.delete(id); }
   };
-  vm.runInNewContext(source("renderer/renderer.js"), {document, window, Date: {now: () => now}, console});
+  vm.runInNewContext(script, {document, window, Date: {now: () => now}, console});
   return {
-    nodes, modes, nativeClose,
+    nodes, modes, nativeClose, document,
     get time() { return nodes.clock.textContent; },
     get tones() { return tones; },
     advance(ms) { now += ms; for (const fn of [...timers.values()]) fn(); }
@@ -191,4 +193,41 @@ test("settings persist, collapse keeps the countdown running, and defaults and l
   assert.equal(timer.time, "20:00");
   assert.equal(n["progress-count"].textContent, "0 / 4");
   assert.equal(timer.tones, 24);
+});
+
+test("desktop and web timers show English labels and announce timer state changes", async () => {
+  const desktopHtml = source("renderer/index.html");
+  const webHtml = source("../pomodoro/dist/index.html");
+  const webScript = webHtml.match(/<script>([\s\S]+?)<\/script>/)[1];
+
+  for (const html of [desktopHtml, webHtml]) {
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /aria-label="Timer settings"/);
+  }
+
+  const desktop = createTimer();
+  const web = createTimer(new Map(), webHtml, webScript);
+  for (const timer of [desktop, web]) {
+    const n = timer.nodes;
+    assert.equal(timer.document.title, "Yike Pomodoro");
+    assert.equal(n.candle["aria-label"], "Open timer");
+    assert.equal(n["action-label"].textContent, "Start focus");
+
+    await n.candle.click();
+    n.primary.click();
+    assert.equal(n["action-label"].textContent, "Pause");
+    assert.equal(n.candle["aria-label"], "Open timer, focus in progress");
+    n.primary.click();
+    assert.equal(n["action-label"].textContent, "Resume");
+    assert.equal(n.announcement.textContent, "Timer paused.");
+    n.primary.click();
+    await n.collapse.click();
+    timer.advance(20 * 60_000);
+    assert.equal(n["action-label"].textContent, "Start short break");
+    assert.equal(n["progress-count"]["aria-label"], "1 of 4 focus sessions complete");
+    assert.equal(n.announcement.textContent, "Focus complete. A 5-minute break is ready.");
+    assert.equal(n.candle["aria-label"], "Open timer, previous session complete");
+  }
+  assert.equal(web.nodes["focus-summary"].textContent, "20 min focus");
+  assert.equal(web.nodes["candle-tooltip"].textContent, "Time is up · Start short break");
 });

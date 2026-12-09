@@ -1,12 +1,12 @@
-# 一刻番茄钟 · Windows 桌面版
+# Yike Pomodoro for Windows
 
-启动后，蜡烛会停在主显示器工作区的右下角，不占任务栏。左键点蜡烛展开面板，点面板右上角的「×」或按 Esc 收起。收起后仍会计时和响铃。要退出程序，先收起面板，再右键点蜡烛，选择「退出一刻」。
+When the app starts, a candle appears in the bottom-right corner of your main display, above the taskbar. Click the candle to open the timer. Click **×** or press **Esc** to collapse it back to the candle. The countdown and chime still work when the panel is closed. To quit, collapse the panel, right-click the candle, and select **Quit Yike**.
 
-计时面板的配置按钮可以修改工作和短休时长。「恢复默认设置」会一键恢复为工作 20 分钟、短休 5 分钟。配置保存在本地，重启程序后仍然有效。修改时长不会中断正在进行的计时。每完成 4 轮专注，长休 15 分钟。
+Use the timer's settings button to change the focus and short-break durations. **Restore defaults** resets them to 20 minutes of focus and a 5-minute short break. Settings are saved locally and survive a restart. Changing a duration does not interrupt the current session. After four focus sessions, the timer offers a 15-minute long break.
 
-## 开发和构建
+## Develop and build
 
-需要 Windows x64 和 Node.js 22.12 或更新版本。在 `application` 目录运行：
+Use Windows x64 with Node.js 22.12 or later. Run these commands from the `application` directory.
 
 ```powershell
 npm.cmd ci
@@ -16,11 +16,11 @@ npm.cmd test
 npm.cmd run dist
 ```
 
-`npm.cmd` 是 Windows 上的 npm 命令，等同于 `npm`，也可在限制 PowerShell 脚本执行的环境使用。首次开发运行或打包时，Electron 和 electron-builder 会按需下载官方运行时与构建工具。
+`npm.cmd` is the Windows command for npm and works even when PowerShell script execution is restricted. On the first run or build, Electron and electron-builder may download the official runtime and build tools.
 
-构建产物在 `application/dist`：
+The build writes two files to `application/dist`.
 
-- `Yike-Pomodoro-1.0.0-portable.exe` 无需安装。
-- `Yike-Pomodoro-1.0.0-setup.exe` 是当前用户的安装版。
+- `Yike-Pomodoro-1.0.0-portable.exe` runs without installation.
+- `Yike-Pomodoro-1.0.0-setup.exe` installs the app for the current user.
 
-这两个本地构建都未签名。原 Web 版仍在 `pomodoro/dist/index.html`，桌面版运行时不依赖这个 Web 文件，也不需要本地服务器或外部浏览器。
+Both builds are unsigned. The standalone web version is in [`pomodoro/dist/index.html`](../pomodoro/dist/index.html). The desktop app does not need that file, a local server, or an external browser.

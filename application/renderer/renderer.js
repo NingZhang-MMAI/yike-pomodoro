@@ -2,9 +2,9 @@
   "use strict";
 
   const phases = {
-    focus: { label: "专注时段", start: "开始专注" },
-    short: { label: "短休息", start: "开始休息" },
-    long: { label: "长休息", start: "开始长休" }
+    focus: { label: "Focus", start: "Start focus" },
+    short: { label: "Short break", start: "Start short break" },
+    long: { label: "Long break", start: "Start long break" }
   };
   const defaults = { work: 20, rest: 5 };
   const longRest = 15;
@@ -92,7 +92,7 @@
   function showSettings() {
     workInput.value = preferences.work;
     breakInput.value = preferences.rest;
-    settingsFeedback.textContent = state === "ready" ? "" : "修改仅影响后续时段。";
+    settingsFeedback.textContent = state === "ready" ? "" : "Changes apply to future sessions.";
     timerView.hidden = true;
     settings.hidden = false;
     settingsToggle.setAttribute("aria-expanded", "true");
@@ -175,11 +175,11 @@
       const display = [minutes, rest].map(value => String(value).padStart(2, "0")).join(":");
       clock.textContent = display;
       clock.dateTime = "PT" + minutes + "M" + rest + "S";
-      if (state === "running") document.title = display + " · " + phases[phase].label + " | 一刻";
+      if (state === "running") document.title = display + " · " + phases[phase].label + " | Yike";
       candle.title = state === "running" ? phases[phase].label + " · " + display
-        : state === "paused" ? "已暂停 · " + display
-        : widget.dataset.alert === "true" ? "计时结束 · " + phases[phase].start
-        : "打开番茄钟（右键可退出）";
+        : state === "paused" ? "Paused · " + display
+        : widget.dataset.alert === "true" ? "Time is up · " + phases[phase].start
+        : "Open timer (right-click to quit)";
       lastSeconds = seconds;
     }
     const ratio = Math.min(1, Math.max(0, remaining / phaseLength));
@@ -192,16 +192,16 @@
   function render() {
     widget.dataset.phase = phase;
     widget.dataset.state = state;
-    const candleStatus = state === "running" ? "，" + phases[phase].label + "计时中"
-      : state === "paused" ? "，计时已暂停"
-      : widget.dataset.alert === "true" ? "，上一时段已结束" : "";
-    candle.setAttribute("aria-label", "打开番茄钟" + candleStatus);
+    const candleStatus = state === "running" ? `, ${phases[phase].label.toLowerCase()} in progress`
+      : state === "paused" ? ", timer paused"
+      : widget.dataset.alert === "true" ? ", previous session complete" : "";
+    candle.setAttribute("aria-label", "Open timer" + candleStatus);
     phaseLabel.textContent = phases[phase].label;
-    note.textContent = state === "paused" ? "计时已暂停"
-      : phase === "focus" ? "第 " + (rounds + 1) + " 轮 · 共 4 轮"
-      : phase === "long" ? "四轮完成，好好休息" : "起身，喝口水";
-    action.textContent = state === "running" ? "暂停"
-      : state === "paused" ? "继续" : phases[phase].start;
+    note.textContent = state === "paused" ? "Timer paused"
+      : phase === "focus" ? `Session ${rounds + 1} of 4`
+      : phase === "long" ? "Four sessions done. Rest up!" : "Stretch and grab some water";
+    action.textContent = state === "running" ? "Pause"
+      : state === "paused" ? "Resume" : phases[phase].start;
     playIcon.hidden = state === "running";
     pauseIcon.hidden = state !== "running";
     reset.disabled = state === "ready";
@@ -210,8 +210,8 @@
       mark.classList.toggle("current", phase === "focus" && index === rounds);
     });
     progressCount.textContent = rounds + " / 4";
-    progressCount.setAttribute("aria-label", "本组已完成 " + rounds + " 轮，共 4 轮");
-    if (state === "paused") document.title = "已暂停 · " + baseTitle;
+    progressCount.setAttribute("aria-label", `${rounds} of 4 focus sessions complete`);
+    if (state === "paused") document.title = "Paused · " + baseTitle;
     if (state === "ready") document.title = baseTitle;
     lastSeconds = -1;
     renderTime();
@@ -227,11 +227,11 @@
     if (phase === "focus") {
       rounds += 1;
       phase = rounds === 4 ? "long" : "short";
-      announcement.textContent = rounds === 4 ? "已完成四轮专注，可以开始十五分钟长休。" : "专注结束，可以开始 " + preferences.rest + " 分钟休息。";
+      announcement.textContent = rounds === 4 ? "Four focus sessions complete. A 15-minute break is ready." : `Focus complete. A ${preferences.rest}-minute break is ready.`;
     } else {
       if (phase === "long") rounds = 0;
       phase = "focus";
-      announcement.textContent = "休息结束，可以开始下一轮专注。";
+      announcement.textContent = "Break over. Start your next focus session when ready.";
     }
     state = "ready";
     phaseLength = nextLength();
@@ -254,14 +254,14 @@
       if (state !== "running") return;
       stopTicker();
       state = "paused";
-      announcement.textContent = "计时已暂停。";
+      announcement.textContent = "Timer paused.";
       render();
       return;
     }
     unlockAudio();
     endAt = Date.now() + remaining;
     state = "running";
-    announcement.textContent = phases[phase].label + "开始计时。";
+    announcement.textContent = `${phases[phase].label} timer started.`;
     ticker = window.setInterval(tick, 120);
     render();
   }
@@ -271,7 +271,7 @@
     phaseLength = nextLength();
     remaining = phaseLength;
     state = "ready";
-    announcement.textContent = "当前计时已重置。";
+    announcement.textContent = "Timer reset.";
     if (document.activeElement === reset) primary.focus({ preventScroll: true });
     render();
   }
@@ -292,13 +292,13 @@
     if (!validMinutes(work) || !validMinutes(rest)) return;
     savePreferences(work, rest);
     changeView("timer");
-    announcement.textContent = "时长已保存。工作 " + work + " 分钟，休息 " + rest + " 分钟。";
+    announcement.textContent = `Settings saved. ${work}-minute focus, ${rest}-minute short break.`;
   });
   restore.addEventListener("click", () => {
     workInput.value = defaults.work;
     breakInput.value = defaults.rest;
     savePreferences(defaults.work, defaults.rest);
-    settingsFeedback.textContent = state === "ready" ? "已恢复默认时长。" : "已恢复默认，下个时段生效。";
+    settingsFeedback.textContent = state === "ready" ? "Default durations restored." : "Defaults restored for the next session.";
   });
   document.addEventListener("visibilitychange", tick);
   window.addEventListener("focus", tick);

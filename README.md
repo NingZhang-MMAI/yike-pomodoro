@@ -1,4 +1,4 @@
-# Yike Pomodoro · 一刻番茄钟
+# Yike Pomodoro
 
 Yike is a small, always-on-top Pomodoro timer for Windows. It starts as a candle in the bottom-right corner of your main display, above the taskbar. The desktop app works offline and does not open a separate browser.
 
@@ -6,8 +6,8 @@ Yike is a small, always-on-top Pomodoro timer for Windows. It starts as a candle
 
 - Click the candle to open the timer. Click **×** or press **Esc** to fold it back into the candle. The countdown and chime still work when the panel is closed.
 - In the timer panel, open the settings button to change your work and short-break durations. Settings are saved locally and survive a restart.
-- **恢复默认设置** restores **20 minutes of work and a 5-minute short break**. Every four completed work sessions, the timer offers a 15-minute long break.
-- To quit, close the timer panel, right-click the candle, and choose **退出一刻**. The timer does not appear in the Windows taskbar.
+- **Restore defaults** restores **20 minutes of work and a 5-minute short break**. Every four completed work sessions, the timer offers a 15-minute long break.
+- To quit, close the timer panel, right-click the candle, and choose **Quit Yike**. The timer does not appear in the Windows taskbar.
 
 ## Run from source
 
@@ -37,4 +37,4 @@ The build produces an unsigned portable EXE and an unsigned installer in `applic
 
 - [`application/`](application/) contains the Electron main process, renderer, assets, tests, and Windows build configuration.
 - [`pomodoro/dist/index.html`](pomodoro/dist/index.html) is the original, standalone web version. Open it in a browser to use it offline. The Electron app does not depend on this file.
-- [`application/README.md`](application/README.md) has Chinese usage and build instructions.
+- [`application/README.md`](application/README.md) has detailed instructions for using and building the Windows app.

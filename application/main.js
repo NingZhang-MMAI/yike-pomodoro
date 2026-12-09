@@ -87,7 +87,7 @@ function createWindow() {
   mode = "candle";
   win = new BrowserWindow({
     ...boundsFor(mode),
-    title: "一刻番茄钟",
+    title: "Yike Pomodoro",
     icon: path.join(__dirname, "assets", "candle.ico"),
     frame: false,
     transparent: true,
@@ -116,7 +116,7 @@ function createWindow() {
 
   win.webContents.on("context-menu", () => {
     if (mode !== "candle") return;
-    const menu = Menu.buildFromTemplate([{ label: "退出一刻", click: () => app.quit() }]);
+    const menu = Menu.buildFromTemplate([{ label: "Quit Yike", click: () => app.quit() }]);
     menu.popup({ window: win });
   });
 

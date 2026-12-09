@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>一刻 · 番茄钟</title>
+  <title>Yike Pomodoro</title>
   <link rel="stylesheet" href="styles.css">
   <script src="renderer.js" defer></script>
 </head>
 <body>
   <div class="widget" id="widget" data-phase="focus" data-state="ready" data-alert="false">
-    <button class="candle-button" id="candle" type="button" aria-label="打开番茄钟" aria-controls="card" aria-expanded="false">
+    <button class="candle-button" id="candle" type="button" aria-label="Open timer" aria-controls="card" aria-expanded="false">
       <svg width="38" height="47" viewBox="0 0 38 47" fill="none" aria-hidden="true">
         <defs>
           <radialGradient id="candle-glow">
@@ -50,15 +50,15 @@
               <path d="M12 13a2.7 2.7 0 0 0 2.7-2.7C14.7 8.1 12 6.2 12 4c-1 2.5-2.7 4.5-2.7 6.3A2.7 2.7 0 0 0 12 13ZM9 20h6v-5H9z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
-          <h2 id="widget-title">一刻番茄钟</h2>
+          <h2 id="widget-title">Yike Pomodoro</h2>
         </div>
         <div class="widget-actions">
-          <button class="icon-button" id="settings-toggle" type="button" aria-label="配置计时时长" aria-controls="settings" aria-expanded="false" title="配置计时时长">
+          <button class="icon-button" id="settings-toggle" type="button" aria-label="Timer settings" aria-controls="settings" aria-expanded="false" title="Timer settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 4v4m-4 2v4m8 2v4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
             </svg>
           </button>
-          <button class="icon-button" id="collapse" type="button" aria-label="关闭面板（收起为蜡烛）" title="收起为蜡烛">
+          <button class="icon-button" id="collapse" type="button" aria-label="Collapse timer to candle" title="Collapse to candle">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
             </svg>
@@ -87,9 +87,9 @@
             <circle class="dial-marker" id="dial-marker" cx="140" cy="19" r="5"/>
           </svg>
           <div class="dial-content">
-            <p class="phase-label" id="phase">专注时段</p>
+            <p class="phase-label" id="phase">Focus</p>
             <time class="time" id="clock" role="timer" datetime="PT20M0S">20:00</time>
-            <p class="dial-note" id="note">第 1 轮 · 共 4 轮</p>
+            <p class="dial-note" id="note">Session 1 of 4</p>
           </div>
         </div>
 
@@ -101,9 +101,9 @@
             <svg id="pause" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
               <path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
             </svg>
-            <span id="action-label">开始专注</span>
+            <span id="action-label">Start focus</span>
           </button>
-          <button class="reset" id="reset" type="button" aria-label="重置当前计时" title="重置当前计时" disabled>
+          <button class="reset" id="reset" type="button" aria-label="Reset current timer" title="Reset current timer" disabled>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 11a8 8 0 1 1 1.85 6M4 11V5m0 6h6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -111,29 +111,29 @@
         </div>
 
         <div class="session-progress">
-          <span class="progress-label">本组进度</span>
+          <span class="progress-label">Session progress</span>
           <span class="progress-right">
             <span class="progress-marks" aria-hidden="true"><i class="current"></i><i></i><i></i><i></i></span>
-            <span class="progress-count" id="progress-count" aria-label="本组已完成 0 轮，共 4 轮">0 / 4</span>
+            <span class="progress-count" id="progress-count" aria-label="0 of 4 focus sessions complete">0 / 4</span>
           </span>
         </div>
       </div>
 
       <form class="settings" id="settings" hidden>
-        <h3 class="settings-title" id="settings-title" tabindex="-1">计时时长</h3>
-        <p class="settings-hint">每完成 4 轮专注，长休 15 分钟。</p>
+        <h3 class="settings-title" id="settings-title" tabindex="-1">Timer durations</h3>
+        <p class="settings-hint">Take a 15-minute break after four focus sessions.</p>
         <label class="setting-field" for="work-minutes">
-          <span>工作时长</span>
-          <span class="setting-input"><input id="work-minutes" name="work" type="number" inputmode="numeric" min="1" max="999" step="1" required value="20"><span aria-hidden="true">分钟</span></span>
+          <span>Focus duration</span>
+          <span class="setting-input"><input id="work-minutes" name="work" type="number" inputmode="numeric" min="1" max="999" step="1" required value="20"><span aria-hidden="true">min</span></span>
         </label>
         <label class="setting-field" for="break-minutes">
-          <span>休息时长</span>
-          <span class="setting-input"><input id="break-minutes" name="rest" type="number" inputmode="numeric" min="1" max="999" step="1" required value="5"><span aria-hidden="true">分钟</span></span>
+          <span>Short break duration</span>
+          <span class="setting-input"><input id="break-minutes" name="rest" type="number" inputmode="numeric" min="1" max="999" step="1" required value="5"><span aria-hidden="true">min</span></span>
         </label>
         <p class="settings-feedback" id="settings-feedback" role="status"></p>
         <div class="settings-actions">
-          <button class="defaults" id="defaults" type="button">恢复默认设置</button>
-          <button class="primary" type="submit">保存</button>
+          <button class="defaults" id="defaults" type="button">Restore defaults</button>
+          <button class="primary" type="submit">Save</button>
         </div>
       </form>
     </section>
